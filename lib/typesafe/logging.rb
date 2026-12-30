@@ -7,7 +7,8 @@ module TypeSafe
   module Logging
     PROGNAME = "typesafe"
     REDACTED = "[REDACTED]"
-    REDACTED_HEADERS = %w[authorization proxy-authorization x-api-key].freeze
+    # Header names that carry credentials. Names containing "token" or "secret" are redacted too.
+    REDACTED_HEADERS = %w[authorization proxy-authorization x-api-key api-key cookie set-cookie].freeze
 
     module_function
 
@@ -26,8 +27,13 @@ module TypeSafe
     # A copy of the headers with credential values replaced.
     def redact_headers(headers)
       headers.to_h do |name, value|
-        [name, REDACTED_HEADERS.include?(name.to_s.downcase) ? REDACTED : value]
+        [name, secret_header?(name) ? REDACTED : value]
       end
+    end
+
+    def secret_header?(name)
+      name = name.to_s.downcase
+      REDACTED_HEADERS.include?(name) || name.include?("token") || name.include?("secret")
     end
 
     def format_headers(headers)

@@ -15,6 +15,13 @@ module TypeSafe
                    Logging.format_headers("Authorization" => "Bearer k", "Accept" => "json")
     end
 
+    should "redact cookies, API keys and headers named after tokens or secrets" do
+      %w[Proxy-Authorization api-key Cookie Set-Cookie X-Auth-Token X-TOKEN-ID Client-Secret].each do |name|
+        assert_equal "#{name}: [REDACTED]", Logging.format_headers(name => "hush")
+      end
+      assert_equal "X-Team: growth", Logging.format_headers("X-Team" => "growth")
+    end
+
     should "only log at or above the configured level" do
       io = StringIO.new
       logger = Logger.new(io)

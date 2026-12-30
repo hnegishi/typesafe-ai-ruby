@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TypeSafe::APIError#message` shows the message the API sends under `detail`, and validation errors
   read as `state: Field required`, instead of raw JSON.
 - `log_level` and `TYPESAFE_LOG_LEVEL` accept `warning` and `off`, like the official SDKs.
+- Debug logs also redact `api-key`, `Cookie` and `Set-Cookie` headers, and any header whose name
+  contains `token` or `secret`.
 
 ## [0.2.0] - 2026-10-18
 
