@@ -30,6 +30,14 @@ module TypeSafe
         assert_equal "[401] POST https://api.typesafe.ai/v1/systemone: Invalid API key (request_id: req_1)", e.message
       end
 
+      should "show the message under detail" do
+        body = '{"detail":{"error_type":"authentication_error",' \
+               '"message":"Must supply an API key! Check your request and try again."}}'
+        assert_equal "[401] POST https://api.typesafe.ai/v1/systemone: " \
+                     "Must supply an API key! Check your request and try again.",
+                     APIError.from_response(build_response(401, body)).message
+      end
+
       should "keep a text body or nil when the body is not JSON" do
         assert_equal "Bad gateway", APIError.from_response(build_response(502, "Bad gateway")).body
         assert_nil APIError.from_response(build_response(502, "")).body

@@ -72,9 +72,33 @@ module TypeSafe
         assert_equal "boom", Util.summarize_body({ "error" => "boom" })
         assert_equal "boom", Util.summarize_body({ "error" => { "message" => "boom" } })
         assert_equal "nope", Util.summarize_body({ "message" => "nope" })
-        assert_equal '[{"loc":["body","state"]}]', Util.summarize_body({ "detail" => [{ "loc" => %w[body state] }] })
+        assert_equal "gone", Util.summarize_body({ "detail" => "gone" })
+        assert_equal "bad key", Util.summarize_body({ "detail" => { "error_type" => "x", "message" => "bad key" } })
         assert_equal "plain", Util.summarize_body(" plain ")
         assert_equal "", Util.summarize_body(nil)
+      end
+
+      should "join validation errors with their paths" do
+        detail = [
+          { "loc" => %w[body state], "msg" => "Field required", "type" => "missing" },
+          { "loc" => ["body", "questions", "q", "criteria", 0], "msg" => "Too short" },
+          { "loc" => ["body"], "msg" => "Invalid JSON" }
+        ]
+        assert_equal "state: Field required; questions.q.criteria.0: Too short; Invalid JSON",
+                     Util.summarize_body({ "detail" => detail })
+      end
+
+      should "prefer error over message over detail" do
+        body = { "error" => { "message" => "first" }, "message" => "second", "detail" => "third" }
+        assert_equal "first", Util.summarize_body(body)
+        assert_equal "second", Util.summarize_body(body.merge("error" => { "code" => 1 }))
+        assert_equal "third", Util.summarize_body(body.merge("error" => nil, "message" => { "code" => 1 }))
+      end
+
+      should "keep the JSON of shapes without a message" do
+        assert_equal '[{"loc":["body","state"]}]', Util.summarize_body({ "detail" => [{ "loc" => %w[body state] }] })
+        assert_equal '{"error_type":"x"}', Util.summarize_body({ "detail" => { "error_type" => "x" } })
+        assert_equal '{"code":1}', Util.summarize_body({ "code" => 1 })
       end
 
       should "truncate long bodies" do

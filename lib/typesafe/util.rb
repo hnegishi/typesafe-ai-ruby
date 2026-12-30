@@ -105,15 +105,27 @@ module TypeSafe
     end
 
     def summarize_hash(body)
-      error = body["error"]
-      return error if error.is_a?(String)
-      return error["message"] if error.is_a?(Hash) && error["message"].is_a?(String)
+      extract_message(body) || JSON.generate(body["message"] || body["detail"] || body)
+    end
 
-      %w[message detail].each do |key|
-        value = body[key]
-        return value.is_a?(String) ? value : JSON.generate(value) if value
-      end
-      JSON.generate(body)
+    # The message in an error body, looked up in the same order as the official SDKs.
+    def extract_message(body)
+      error, message, detail = body.values_at("error", "message", "detail")
+      nested_error, nested_detail = [error, detail].map { |value| value["message"] if value.is_a?(Hash) }
+      [error, nested_error, message, detail, nested_detail].grep(String).first || validation_message(detail)
+    end
+
+    # Validation errors joined as "path: msg" entries, or nil when detail holds none.
+    def validation_message(detail)
+      entries = Array(detail).filter_map { |entry| validation_entry(entry) }
+      entries.join("; ") unless entries.empty?
+    end
+
+    def validation_entry(entry)
+      return unless entry.is_a?(Hash) && entry["msg"].is_a?(String)
+
+      path = Array(entry["loc"]) - ["body"]
+      path.empty? ? entry["msg"] : "#{path.join(".")}: #{entry["msg"]}"
     end
 
     # Normalize a danger_zone option into an Array of known Symbols.

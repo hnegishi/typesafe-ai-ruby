@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `NaN` and infinite floats are sent as the strings `"NaN"`, `"Infinity"` and `"-Infinity"`, like the
   official SDKs, instead of raising `TypeSafe::ValidationError`.
+- `TypeSafe::APIError#message` shows the message the API sends under `detail`, and validation errors
+  read as `state: Field required`, instead of raw JSON.
 
 ## [0.2.0] - 2026-10-18
 
