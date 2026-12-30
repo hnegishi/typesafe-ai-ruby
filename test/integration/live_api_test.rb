@@ -72,6 +72,24 @@ module TypeSafe
       assert_operator response.nouls[:billing].noul, :>, 0.5
     end
 
+    should "accept a gzip-compressed request body" do
+      sent = []
+      transport = HTTP::NetHTTPTransport.new
+      recorder = lambda do |request|
+        sent << request
+        transport.call(request)
+      end
+      client = Client.new(compression: :gzip, transport: recorder, logger: Logger.new(File::NULL))
+      response = client.system_one(
+        state: ([TICKET] * 20).join("\n"),
+        questions: { is_urgent: Noul.new(instructions: "The message conveys urgency or time-sensitivity") }
+      )
+      assert_equal "gzip", sent.first.headers["Content-Encoding"]
+      assert_operator response.nouls[:is_urgent].noul, :>, 0.5
+    ensure
+      transport&.close
+    end
+
     should "list the models the account can use" do
       models = @client.models.list
       assert_operator models.count, :>=, 1
