@@ -152,6 +152,8 @@ client.system_one(
 )
 ```
 
+Long context is a separate danger zone: `danger_zone: :long_context` raises both context limits, per request and per question, to 262k tokens. See [long context](https://docs.typesafe.ai/models#long-context).
+
 ## Configuration
 
 Options can be passed to `TypeSafe::Client.new` or set once for the default client. Explicit options win over environment variables, which win over the defaults.
@@ -168,6 +170,8 @@ end
 
 TypeSafe.client.system_one(state: "...", questions: { urgent: { type: :noul, instructions: "Is this urgent?" } })
 ```
+
+By default the API picks a processing region for each request. Set `base_url: "https://api.us.typesafe.ai"` (or `TYPESAFE_BASE_URL`) to keep processing in the United States, at 1.1 times the model rate; see [regional endpoints](https://docs.typesafe.ai/api/regional-endpoints).
 
 Per-call overrides go in `request_options`:
 
