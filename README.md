@@ -61,7 +61,7 @@ response.choices[:department].choice      # => "billing"
 response.choices[:department].confidence  # => 1.0
 response.scores[:frustration].score       # => 1.06
 response.nouls[:is_urgent].noul           # => 0.97
-response.model                            # => "jev-1.13.0"
+response.model                            # => "jev-1.14.0"
 ```
 
 ### Questions
@@ -134,7 +134,6 @@ response = client.system_one(
     person_present: { type: :noul, instructions: "Is there a person in `door`?" },
     mug: { type: :box, instructions: "the coffee mug in `door`" }
   },
-  model: "jev-preview",
   danger_zone: :images
 )
 
@@ -142,7 +141,7 @@ response.nouls[:person_present].noul   # => 0.97
 response.boxes[:mug].box.to_a          # => [left, top, right, bottom], as fractions of the image size
 ```
 
-A `box` question returns where something is in an image and needs Jev 1.14 (`jev-preview`). To write an image into a sentence, interpolate it and pass it in `assets:`:
+A `box` question returns where something is in an image and needs Jev 1.14 or later. To write an image into a sentence, interpolate it and pass it in `assets:`:
 
 ```ruby
 client.system_one(
@@ -160,7 +159,7 @@ Options can be passed to `TypeSafe::Client.new` or set once for the default clie
 ```ruby
 TypeSafe.configure do |c|
   c.api_key = ENV.fetch("TYPESAFE_API_KEY")
-  c.model = "jev-1.13.0"                       # TYPESAFE_DEFAULT_MODEL, default jev-latest
+  c.model = "jev-1.16.0"                       # TYPESAFE_DEFAULT_MODEL, default jev-latest
   c.base_url = "https://api.typesafe.ai"       # TYPESAFE_BASE_URL
   c.timeout = 10                               # seconds per attempt
   c.logger = Logger.new($stdout)

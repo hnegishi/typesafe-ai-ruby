@@ -4,7 +4,7 @@ module TypeSafe
   module Responses
     # Answers keyed by question name, with the model that answered and token usage.
     class SystemOneResponse
-      # The versioned model that answered, e.g. "jev-1.13.0".
+      # The versioned model that answered, e.g. "jev-1.14.0".
       attr_reader :model
       attr_reader :usage
       # Every answer keyed by question name.

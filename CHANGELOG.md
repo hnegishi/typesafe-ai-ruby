@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   contains `token` or `secret`.
 - `compression: :gzip` option on the client to compress JSON request bodies of 1 KiB and more. Off by
   default.
+- The README and examples follow Jev 1.16: box questions run on the default model, and
+  `jev-1.16.0` is the version to pin.
 
 ## [0.2.0] - 2026-10-18
 

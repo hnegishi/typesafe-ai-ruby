@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Find where something is in an image with a Box question (https://docs.typesafe.ai/primitives/box).
-# Box questions need Jev 1.14 (jev-preview) and the :images danger zone.
+# Box questions need Jev 1.14 or later and the :images danger zone.
 # Requires TYPESAFE_API_KEY in the environment.
 #
 #   ruby -Ilib examples/box.rb photo.jpg "the coffee mug"
@@ -21,7 +21,6 @@ response = client.system_one(
     present: TypeSafe.noul("Is #{target} visible in `photo`?"),
     location: TypeSafe.box("#{target} in `photo`")
   },
-  model: "jev-preview",
   danger_zone: :images
 )
 

@@ -103,14 +103,14 @@ module TypeSafe
         assert_operator response.usage.input_tokens, :>, 0
       end
 
-      should "locate a box with jev-preview" do
+      should "locate a box" do
         response = @client.system_one(
           state: { photo: @photo },
           questions: { square: TypeSafe.box("the red square in `photo`") },
-          model: "jev-preview", danger_zone: :images
+          danger_zone: :images
         )
         box = response.boxes[:square].box
-        assert_match(/\Ajev-1\.14/, response.model)
+        assert_match(/\Ajev-/, response.model)
         [box.top, box.bottom, box.left, box.right].each { |edge| assert_includes 0.0..1.0, edge }
         assert_operator box.left, :<, box.right
         assert_operator box.top, :<, box.bottom
