@@ -17,6 +17,9 @@ module TypeSafe
   # Experimental features: :images and :long_context, singly or as an Array.
   type danger_zone_input = Symbol | String | Array[Symbol | String] | nil
 
+  # Request body compression: :gzip, or nil or false for none.
+  type compression_input = Symbol | String | false | nil
+
   # Images attached to a request: one image, an Array of images, or reference => Image.
   type assets_input = Image | Array[Image] | Hash[String | Symbol, Image] | nil
 
@@ -57,6 +60,7 @@ module TypeSafe
       AUTHORIZATION: String
       ACCEPT: String
       CONTENT_TYPE: String
+      CONTENT_ENCODING: String
       USER_AGENT: String
       SDK: String
       RUNTIME: String
@@ -185,11 +189,12 @@ module TypeSafe
     attr_accessor retry_policy: retry_policy_input
     attr_accessor transport: HTTP::_Transport?
     attr_accessor danger_zone: danger_zone_input
+    attr_accessor compression: compression_input
 
     def initialize: (?api_key: String?, ?base_url: String?, ?model: String?, ?timeout: Numeric?,
                      ?headers: Hash[untyped, untyped]?, ?logger: Logger?, ?log_level: (Symbol | String)?,
                      ?retry_policy: retry_policy_input, ?transport: HTTP::_Transport?,
-                     ?danger_zone: danger_zone_input) -> void
+                     ?danger_zone: danger_zone_input, ?compression: compression_input) -> void
     def to_h: () -> Hash[Symbol, untyped]
     def resolve: (?env: _Env) -> Configuration
     def logger_severity: () -> Integer
@@ -254,7 +259,7 @@ module TypeSafe
     def initialize: (?api_key: String?, ?base_url: String?, ?model: String?, ?timeout: Numeric?,
                      ?headers: Hash[untyped, untyped]?, ?logger: Logger?, ?log_level: (Symbol | String)?,
                      ?retry_policy: retry_policy_input, ?transport: HTTP::_Transport?,
-                     ?danger_zone: danger_zone_input) -> void
+                     ?danger_zone: danger_zone_input, ?compression: compression_input) -> void
     def system_one: (state: json_input | Image, questions: Hash[String | Symbol, question_input], ?model: String?,
                      ?assets: assets_input, ?danger_zone: danger_zone_input,
                      ?request_options: request_options_input) -> Responses::SystemOneResponse

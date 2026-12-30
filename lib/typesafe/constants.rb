@@ -39,6 +39,7 @@ module TypeSafe
       AUTHORIZATION = "Authorization"
       ACCEPT = "Accept"
       CONTENT_TYPE = "Content-Type"
+      CONTENT_ENCODING = "Content-Encoding"
       USER_AGENT = "User-Agent"
       SDK = "X-TypeSafe-SDK"
       RUNTIME = "X-TypeSafe-Runtime"

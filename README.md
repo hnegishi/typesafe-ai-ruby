@@ -186,6 +186,16 @@ client = TypeSafe::Client.new(retry_policy: { max_retries: 5, backoff_max: 10 })
 client.models.list(request_options: { retry_policy: { max_retries: 0 } })
 ```
 
+### Compression
+
+Large request bodies can be sent gzip-compressed. This is off by default:
+
+```ruby
+client = TypeSafe::Client.new(compression: :gzip)
+```
+
+Bodies under 1 KiB and requests with images are still sent uncompressed. If an API gateway or a mock server sits in front of the API, make sure it accepts gzip request bodies.
+
 ### Logging and instrumentation
 
 At `:info` the client logs one line per request and each retry. At `:debug` it also logs headers and bodies, with credential headers redacted.

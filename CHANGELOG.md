@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `log_level` and `TYPESAFE_LOG_LEVEL` accept `warning` and `off`, like the official SDKs.
 - Debug logs also redact `api-key`, `Cookie` and `Set-Cookie` headers, and any header whose name
   contains `token` or `secret`.
+- `compression: :gzip` option on the client to compress JSON request bodies of 1 KiB and more. Off by
+  default.
 
 ## [0.2.0] - 2026-10-18
 

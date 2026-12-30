@@ -99,27 +99,37 @@ module TypeSafe
       end
 
       def build_request(method, path, body: nil, options: RequestOptions.new, assets: {})
-        encoded, content_type, summary = encode_body(body, assets)
+        encoded, body_headers, summary = encode_body(body, assets)
         Request.new(
           method: method,
           uri: URI.parse("#{config.base_url}#{path}"),
-          headers: build_headers(options.headers, content_type: content_type, danger_zone: options.danger_zone),
+          headers: build_headers(options.headers, body_headers: body_headers, danger_zone: options.danger_zone),
           body: encoded,
           body_summary: summary,
           timeout: options.timeout || config.timeout
         )
       end
 
-      # [body, content type, log summary] for a JSON body, or a multipart body when assets are present.
+      # [body, headers describing it, log summary] for a JSON body, or a multipart body when
+      # assets are present. Multipart bodies are never compressed; image data already is.
       def encode_body(body, assets)
-        return [nil, nil, nil] if body.nil?
-        return [JSON.generate(body), Constants::JSON_CONTENT_TYPE, nil] if assets.empty?
+        return [nil, {}, nil] if body.nil?
+        return encode_json(JSON.generate(body)) if assets.empty?
 
         encoded = MultipartEncoder.build(body, assets)
-        [encoded.body, encoded.content_type, encoded.summary]
+        [encoded.body, { Constants::Headers::CONTENT_TYPE => encoded.content_type }, encoded.summary]
       end
 
-      def build_headers(extra, content_type:, danger_zone: [])
+      def encode_json(json)
+        headers = { Constants::Headers::CONTENT_TYPE => Constants::JSON_CONTENT_TYPE }
+        encoding = config.compression
+        return [json, headers, nil] if encoding.nil? || json.bytesize < Compression::MIN_BYTES
+
+        headers[Constants::Headers::CONTENT_ENCODING] = encoding.to_s
+        [Compression.compress(json, encoding), headers, json]
+      end
+
+      def build_headers(extra, body_headers:, danger_zone: [])
         headers = strip_protected(config.headers).merge(strip_protected(extra))
         headers.merge!(danger_zone_headers(danger_zone))
         headers[Constants::Headers::AUTHORIZATION] = "Bearer #{config.api_key}"
@@ -127,8 +137,7 @@ module TypeSafe
         headers[Constants::Headers::USER_AGENT] = sdk_identifier
         headers[Constants::Headers::SDK] = sdk_identifier
         headers[Constants::Headers::RUNTIME] = Util.runtime
-        headers[Constants::Headers::CONTENT_TYPE] = content_type if content_type
-        headers
+        headers.merge!(body_headers)
       end
 
       def danger_zone_headers(zones)

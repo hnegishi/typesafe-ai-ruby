@@ -83,6 +83,18 @@ module TypeSafe
         assert_raise(ConfigurationError) { resolve(api_key: "k", danger_zone: [:teleport]) }
       end
 
+      should "accept gzip compression and leave it off by default" do
+        assert_nil resolve(api_key: "k").compression
+        assert_nil resolve(api_key: "k", compression: nil).compression
+        assert_nil resolve(api_key: "k", compression: false).compression
+        assert_equal :gzip, resolve(api_key: "k", compression: :gzip).compression
+        assert_equal :gzip, resolve(api_key: "k", compression: "gzip").compression
+        [:brotli, "", true].each do |value|
+          e = assert_raise(ConfigurationError) { resolve(api_key: "k", compression: value) }
+          assert_match(/gzip/, e.message)
+        end
+      end
+
       should "coerce a retry policy hash" do
         assert_equal RetryPolicy.new(max_retries: 0), resolve(api_key: "k", retry_policy: { max_retries: 0 }).retry_policy
         assert_raise(ArgumentError) { resolve(api_key: "k", retry_policy: 3) }

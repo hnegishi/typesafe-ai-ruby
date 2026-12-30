@@ -56,6 +56,14 @@ module TypeSafe
       def encode: (String json, Array[Part] parts) -> String
     end
 
+    module Compression
+      MIN_BYTES: Integer
+      ENCODERS: Hash[Symbol, ^(String) -> String]
+
+      def self?.resolve: (compression_input value) -> Symbol?
+      def self?.compress: (String body, Symbol encoding) -> String
+    end
+
     class ConnectionManager
       IDLE_TIMEOUT: Integer
 
