@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+Catches up with the TypeSafe documentation and the official SDKs as of Jev 1.16.
+
 - `NaN` and infinite floats are sent as the strings `"NaN"`, `"Infinity"` and `"-Infinity"`, like the
   official SDKs, instead of raising `TypeSafe::ValidationError`.
 - `TypeSafe::APIError#message` shows the message the API sends under `detail`, and validation errors
@@ -39,6 +43,7 @@ Initial release.
 - Retries with backoff and `Retry-After`, keep-alive connections, logging and instrumentation hooks.
 - RBS signatures.
 
-[Unreleased]: https://github.com/hnegishi/typesafe-ai-ruby/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/hnegishi/typesafe-ai-ruby/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/hnegishi/typesafe-ai-ruby/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/hnegishi/typesafe-ai-ruby/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/hnegishi/typesafe-ai-ruby/releases/tag/v0.1.0
