@@ -36,10 +36,13 @@ module TypeSafe
         assert_equal({ "id" => 1, "tags" => ["x"] }, Util.deep_stringify(obj))
       end
 
-      should "reject unknown objects, non-finite floats and bad keys" do
+      should "convert non-finite floats to strings" do
+        assert_equal({ "x" => %w[NaN Infinity -Infinity] },
+                     Util.deep_stringify({ x: [Float::NAN, Float::INFINITY, -Float::INFINITY] }))
+      end
+
+      should "reject unknown objects and bad keys" do
         assert_raise(ValidationError) { Util.deep_stringify(Object.new) }
-        assert_raise(ValidationError) { Util.deep_stringify(Float::NAN) }
-        assert_raise(ValidationError) { Util.deep_stringify({ x: Float::INFINITY }) }
         assert_raise(ValidationError) { Util.deep_stringify({ Object.new => 1 }) }
       end
     end

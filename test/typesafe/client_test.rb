@@ -47,6 +47,12 @@ module TypeSafe
                          })
       end
 
+      should "send non-finite floats as strings" do
+        stub_request(:post, SYSTEM_ONE_URL).to_return(json_response(system_one_response_fixture))
+        build_client.system_one(state: { ratio: Float::NAN, score: 0.5 }, questions: { q: Noul.new })
+        assert_requested(:post, SYSTEM_ONE_URL, body: hash_including("state" => { "ratio" => "NaN", "score" => 0.5 }))
+      end
+
       should "use the client default model" do
         stub_request(:post, SYSTEM_ONE_URL).to_return(json_response(system_one_response_fixture))
         build_client(model: "jev-1.13.0").system_one(state: "x", questions: { q: Noul.new })

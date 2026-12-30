@@ -30,13 +30,14 @@ module TypeSafe
     end
 
     # Convert a value into plain JSON-compatible Ruby: string keys, no symbols, finite floats.
+    # JSON has no NaN or Infinity, so they become the strings "NaN", "Infinity" and "-Infinity".
     # Objects responding to as_json are converted through it. Images become their reference and
     # are appended to +assets+; without an +assets+ collector an Image raises. Anything else raises.
     def deep_stringify(value, assets: nil)
       case value
       when String, Integer, true, false, nil then value
       when Symbol then value.to_s
-      when Float then finite_float(value)
+      when Float then value.finite? ? value : value.to_s
       when Image then image_reference(value, assets)
       when Hash, Array then stringify_container(value, assets)
       else convert_object(value, assets)
@@ -54,12 +55,6 @@ module TypeSafe
       return value.map { |v| deep_stringify(v, assets: assets) } if value.is_a?(Array)
 
       value.each_with_object({}) { |(k, v), h| h[stringify_key(k)] = deep_stringify(v, assets: assets) }
-    end
-
-    def finite_float(value)
-      raise ValidationError, "non-finite Float #{value} cannot be encoded as JSON" unless value.finite?
-
-      value
     end
 
     def stringify_key(key)

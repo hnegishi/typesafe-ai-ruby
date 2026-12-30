@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- `NaN` and infinite floats are sent as the strings `"NaN"`, `"Infinity"` and `"-Infinity"`, like the
+  official SDKs, instead of raising `TypeSafe::ValidationError`.
+
 ## [0.2.0] - 2026-10-18
 
 Support for Jev 1.14's experimental image input.
