@@ -6,8 +6,10 @@ module TypeSafe
   # A Configuration starts mutable (used by TypeSafe.configure) and becomes a frozen, validated
   # copy through #resolve, which is what TypeSafe::Client keeps.
   class Configuration
+    # The names the official SDKs accept, plus fatal. :off sits above every Logger severity.
     LOG_LEVELS = {
-      debug: Logger::DEBUG, info: Logger::INFO, warn: Logger::WARN, error: Logger::ERROR, fatal: Logger::FATAL
+      debug: Logger::DEBUG, info: Logger::INFO, warn: Logger::WARN, warning: Logger::WARN,
+      error: Logger::ERROR, fatal: Logger::FATAL, off: Logger::UNKNOWN + 1
     }.freeze
 
     # API key; falls back to TYPESAFE_API_KEY.

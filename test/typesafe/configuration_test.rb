@@ -65,6 +65,17 @@ module TypeSafe
         assert_raise(ConfigurationError) { resolve(api_key: "k", log_level: :loud) }
       end
 
+      should "accept the log levels of the official SDKs" do
+        severities = %w[debug info warn warning error off].to_h do |level|
+          [level, resolve(env: { "TYPESAFE_API_KEY" => "k", "TYPESAFE_LOG_LEVEL" => level }).logger_severity]
+        end
+        assert_equal Logger::WARN, severities["warning"]
+        assert_operator severities["off"], :>, Logger::UNKNOWN
+        assert_equal [Logger::DEBUG, Logger::INFO, Logger::WARN, Logger::ERROR],
+                     severities.values_at("debug", "info", "warn", "error")
+        assert_equal severities["off"], resolve(api_key: "k", log_level: :off).logger.level
+      end
+
       should "normalize danger zones" do
         assert_equal [], resolve(api_key: "k").danger_zone
         assert_equal %i[images long_context], resolve(api_key: "k", danger_zone: ["images", :long_context]).danger_zone

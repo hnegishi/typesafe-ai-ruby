@@ -144,6 +144,16 @@ module TypeSafe
         assert_empty io.string
       end
 
+      should "write nothing at off, even to a verbose logger" do
+        io = StringIO.new
+        logger = Logger.new(io, level: Logger::DEBUG)
+        failure = { status: 503, headers: {}, body: "" }
+        build_requestor(FakeTransport.new(failure, OK), logger: logger, log_level: :off).get("/v1/models")
+        assert_empty io.string
+        build_requestor(FakeTransport.new(failure, OK), logger: logger, log_level: :info).get("/v1/models")
+        assert_match(/retry 1/, io.string)
+      end
+
       should "log redacted headers and bodies at debug" do
         io = StringIO.new
         transport = FakeTransport.new({ status: 200, headers: { "content-type" => "application/json" }, body: '{"a":1}' })
