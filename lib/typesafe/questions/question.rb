@@ -2,10 +2,10 @@
 
 module TypeSafe
   module Questions
-    # Base class for the three typed questions. Instances are immutable value objects
+    # Base class for the typed questions. Instances are immutable value objects
     # that serialize to the wire format through #to_h.
     class Question
-      # "noul", "choice" or "score".
+      # "noul", "choice", "score" or "box".
       attr_reader :type
       # What the model should decide.
       attr_reader :instructions

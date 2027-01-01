@@ -4,7 +4,7 @@ module TypeSafe
   module Responses
     # Base class for answers. .from_hash dispatches on the "type" field.
     class Answer
-      # "noul", "choice", "score", or an unrecognized type.
+      # "noul", "choice", "score", "box", or an unrecognized type.
       attr_reader :type
       # The answer exactly as the API returned it, including unknown fields.
       attr_reader :raw
