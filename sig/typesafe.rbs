@@ -238,8 +238,6 @@ module TypeSafe
   end
 
   class RequestOptions
-    KEYS: Array[Symbol]
-
     attr_reader timeout: Numeric?
     attr_reader headers: Hash[String, String]
     attr_reader extra_body: Hash[String, untyped]?

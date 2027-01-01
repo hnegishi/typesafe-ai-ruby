@@ -3,8 +3,6 @@
 module TypeSafe
   # Per-call overrides accepted by Client#system_one and Resources::Models#list.
   class RequestOptions
-    KEYS = %i[timeout headers extra_body retry_policy danger_zone].freeze
-
     # Timeout per attempt in seconds for this call only.
     attr_reader :timeout
     # Additional headers for this call only.
