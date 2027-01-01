@@ -61,15 +61,14 @@ module TypeSafe
 
     # Apply environment fallbacks and defaults, validate, and return a frozen copy.
     def resolve(env: ENV)
-      resolved = dup
-      resolved.api_key = resolve_api_key(env)
-      resolved.base_url = resolve_base_url(env)
-      resolved.model = resolve_model(env)
-      resolved.timeout = resolve_timeout
-      resolved.headers = resolve_headers
-      resolved.retry_policy = RetryPolicy.from(retry_policy)
-      resolve_features(resolved)
-      resolve_logging(resolved, env)
+      resolved = self.class.new(
+        api_key: resolve_api_key(env), base_url: resolve_base_url(env), model: resolve_model(env),
+        timeout: resolve_timeout, headers: resolve_headers, retry_policy: RetryPolicy.from(retry_policy),
+        transport: transport, compression: HTTP::Compression.resolve(compression),
+        danger_zone: resolve_danger_zone, log_level: resolve_log_level(env)
+      )
+      # The default logger is built at the resolved level, so it is set last.
+      resolved.logger = logger || build_logger(resolved.log_level)
       resolved.freeze
     end
 
@@ -117,16 +116,10 @@ module TypeSafe
       (headers || {}).each_with_object({}) { |(name, value), result| result[name.to_s] = value.to_s }
     end
 
-    def resolve_features(resolved)
-      resolved.compression = HTTP::Compression.resolve(compression)
-      resolved.danger_zone = Util.danger_zones(danger_zone).freeze
+    def resolve_danger_zone
+      Util.danger_zones(danger_zone).freeze
     rescue ArgumentError => e
       raise ConfigurationError, e.message
-    end
-
-    def resolve_logging(resolved, env)
-      resolved.log_level = resolve_log_level(env)
-      resolved.logger = logger || build_logger(resolved.log_level)
     end
 
     def resolve_log_level(env)
