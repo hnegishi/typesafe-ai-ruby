@@ -5,6 +5,11 @@ module TypeSafe
       def call: (Request request) -> Response
     end
 
+    # Anything that returns the current time in seconds when called, such as a lambda.
+    interface _Clock
+      def call: () -> Float
+    end
+
     class Request
       attr_reader method: Symbol
       attr_reader uri: URI::HTTP
@@ -67,7 +72,7 @@ module TypeSafe
     class ConnectionManager
       IDLE_TIMEOUT: Integer
 
-      def initialize: (?clock: (^() -> Float)?) -> void
+      def initialize: (?clock: _Clock?) -> void
       def connection_for: (URI::HTTP uri, timeout: Numeric) -> Net::HTTP
       def discard: (URI::HTTP uri) -> void
       def clear: () -> void
@@ -89,7 +94,7 @@ module TypeSafe
 
       attr_reader policy: RetryPolicy
 
-      def initialize: (RetryPolicy policy, ?sleeper: (^(Numeric) -> void)?, ?clock: (^() -> Float)?,
+      def initialize: (RetryPolicy policy, ?sleeper: (^(Numeric) -> void)?, ?clock: _Clock?,
                        ?random: RetryPolicy::_Random, ?on_retry: (^(Exception, Integer, Numeric) -> void)?) -> void
       def run: [T] () { (Integer attempt) -> T } -> T
     end
@@ -101,7 +106,7 @@ module TypeSafe
       attr_reader transport: _Transport
 
       def initialize: (Configuration config, ?transport: _Transport?, ?sleeper: (^(Numeric) -> void)?,
-                       ?clock: (^() -> Float)?) -> void
+                       ?clock: _Clock?) -> void
       def post: (String path, body: Hash[String, untyped], ?options: RequestOptions, ?assets: Hash[String, Image]) -> Response
       def get: (String path, ?options: RequestOptions) -> Response
       def close: () -> void
