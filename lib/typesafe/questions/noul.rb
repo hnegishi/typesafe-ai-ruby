@@ -13,13 +13,6 @@ module TypeSafe
       TYPE = "noul"
       KEYS = %w[true false].freeze
 
-      def initialize(instructions: nil, criteria: nil)
-        assets = []
-        instructions = Util.deep_stringify(instructions, assets: assets) # collect instruction images first
-        super(TYPE, instructions: instructions, criteria: self.class.normalize_criteria(criteria, assets: assets),
-                    assets: assets)
-      end
-
       def self.normalize_criteria(criteria, assets: nil)
         return nil if criteria.nil?
         raise ValidationError, "Noul criteria must be a Hash with true/false keys" unless criteria.is_a?(Hash)

@@ -12,7 +12,11 @@ module TypeSafe
       TYPE = "box"
 
       def initialize(instructions: nil)
-        super(TYPE, instructions: instructions, criteria: nil)
+        super
+      end
+
+      def self.normalize_criteria(_criteria, **)
+        nil
       end
     end
   end

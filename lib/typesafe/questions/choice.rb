@@ -14,10 +14,7 @@ module TypeSafe
       TYPE = "choice"
 
       def initialize(criteria:, instructions: nil)
-        assets = []
-        instructions = Util.deep_stringify(instructions, assets: assets) # collect instruction images first
-        super(TYPE, instructions: instructions, criteria: self.class.normalize_criteria(criteria, assets: assets),
-                    assets: assets)
+        super
       end
 
       def self.normalize_criteria(criteria, assets: nil)

@@ -6,7 +6,7 @@ module TypeSafe
       attr_reader criteria: untyped
       attr_reader assets: Array[Image]
 
-      def initialize: (String type, instructions: json_input?, criteria: untyped, ?assets: Array[Image]) -> void
+      def initialize: (?instructions: json_input?, ?criteria: untyped) -> void
       def to_h: () -> Hash[String, untyped]
       def to_json: (*untyped args) -> String
       def ==: (untyped other) -> bool
@@ -41,6 +41,7 @@ module TypeSafe
       TYPE: String
 
       def initialize: (?instructions: json_input?) -> void
+      def self.normalize_criteria: (untyped criteria, **untyped) -> nil
     end
 
     module Normalizer

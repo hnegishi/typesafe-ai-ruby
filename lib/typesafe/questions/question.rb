@@ -14,13 +14,13 @@ module TypeSafe
       # Images placed in the instructions or criteria, sent as assets with the request.
       attr_reader :assets
 
-      def initialize(type, instructions:, criteria:, assets: [])
-        @type = type
-        @assets = assets
-        @instructions = instructions.nil? ? nil : Util.deep_stringify(instructions, assets: @assets)
-        @criteria = criteria
-        @assets.uniq!
-        @assets.freeze
+      # Subclasses name their wire type in TYPE and check their criteria in .normalize_criteria.
+      def initialize(instructions: nil, criteria: nil)
+        assets = []
+        @type = self.class::TYPE
+        @instructions = Util.deep_stringify(instructions, assets: assets) # images in instructions come first
+        @criteria = self.class.normalize_criteria(criteria, assets: assets)
+        @assets = assets.uniq.freeze
         freeze
       end
 
