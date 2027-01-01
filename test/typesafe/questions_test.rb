@@ -44,6 +44,7 @@ module TypeSafe
         assert_raise(ValidationError) { Score.new(criteria: ["only one"]) }
         assert_raise(ValidationError) { Score.new(criteria: { a: 1, b: 2 }) }
         assert_raise(ValidationError) { Score.new(criteria: ["a", nil]) }
+        assert_raise(ArgumentError) { Score.new(instructions: "x") }
       end
     end
 
@@ -53,6 +54,10 @@ module TypeSafe
                      Box.new(instructions: "the mug in `photo`").to_h)
         assert_equal({ "type" => "box" }, Box.new.to_h)
         assert_equal Box.new(instructions: "the mug"), TypeSafe.box("the mug")
+      end
+
+      should "take no criteria" do
+        assert_raise(ArgumentError) { Box.new(criteria: { mug: "a cup with a handle" }) }
       end
     end
 
@@ -66,6 +71,7 @@ module TypeSafe
       assert_true q.assets.frozen?
       assert_equal [a], Noul.new(instructions: a, criteria: { true: a }).assets
       assert_equal [b], Score.new(criteria: [b, "open"]).assets
+      assert_equal [a], Box.new(instructions: a).assets
       assert_equal [], Box.new(instructions: "the mug in #{a}").assets
     end
 
