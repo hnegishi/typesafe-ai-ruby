@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Removed `TypeSafe::RequestOptions::KEYS`, which nothing used.
+- `TypeSafe::Questions::Question.new` no longer takes the type as its first argument. `Noul`, `Choice`,
+  `Score` and `Box` are built as before.
+
 ## [0.3.0] - 2026-12-30
 
 Catches up with the TypeSafe documentation and the official SDKs as of Jev 1.16.
