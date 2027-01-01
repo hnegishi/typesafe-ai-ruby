@@ -47,7 +47,7 @@ module TypeSafe
     module Normalizer
       TYPES: Hash[String, singleton(Question)]
 
-      def self?.state: (json_input | Image state, ?assets: Array[Image]?) -> json_content
+      def self?.state: (json_input state, ?assets: Array[Image]?) -> json_content
       def self?.questions: (Hash[String | Symbol, question_input] questions, ?assets: Array[Image]?) -> Hash[String, Hash[String, untyped]]
       def self?.question: (question_input question, String name, ?assets: Array[Image]?) -> Hash[String, untyped]
       def self?.raw_question: (Hash[untyped, untyped] hash, String name, ?assets: Array[Image]?) -> Hash[String, untyped]

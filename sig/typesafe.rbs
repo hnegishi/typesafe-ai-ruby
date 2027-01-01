@@ -4,8 +4,9 @@ module TypeSafe
   # Text, a JSON object, or an array as accepted for state, instructions and criteria descriptions.
   type json_content = String | Hash[String, untyped] | Array[untyped]
 
-  # Anything accepted as state or instructions before normalization.
-  type json_input = String | Hash[untyped, untyped] | Array[untyped]
+  # Anything accepted as state or instructions before normalization: text, a JSON object, an
+  # array, or an image.
+  type json_input = String | Hash[untyped, untyped] | Array[untyped] | Image
 
   # A question object or a raw Hash with a "type" key.
   type question_input = Questions::Question | Hash[untyped, untyped]
@@ -258,7 +259,7 @@ module TypeSafe
                      ?headers: Hash[untyped, untyped]?, ?logger: Logger?, ?log_level: (Symbol | String)?,
                      ?retry_policy: retry_policy_input, ?transport: HTTP::_Transport?,
                      ?danger_zone: danger_zone_input, ?compression: compression_input) -> void
-    def system_one: (state: json_input | Image, questions: Hash[String | Symbol, question_input], ?model: String?,
+    def system_one: (state: json_input, questions: Hash[String | Symbol, question_input], ?model: String?,
                      ?assets: assets_input, ?danger_zone: danger_zone_input,
                      ?request_options: request_options_input) -> Responses::SystemOneResponse
     def close: () -> void

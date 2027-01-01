@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- The RBS signatures accept a `TypeSafe::Image` as the instructions of a question, as the code does.
 - Removed `TypeSafe::RequestOptions::KEYS`, which nothing used.
 - `TypeSafe::Questions::Question.new` no longer takes the type as its first argument. `Noul`, `Choice`,
   `Score` and `Box` are built as before.
